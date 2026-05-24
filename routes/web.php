@@ -1,42 +1,36 @@
 <?php
+
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ArticleController;
 
-
-Route::get('/beranda', function () {
-    return view('user.beranda');
-})->name('user.beranda');
-
-Route::get('/profil-mahad', function () {
-    return view('user.profil');
+// Rute umum non-autentikasi
+Route::get('/', function () {
+    return view('welcome');
 });
-
-Route::get('/profil-pengasuh', function () {
-    return view('user.profil_pengasuh');
-});
-
 Route::get('/beranda', function () {
     return view('user.beranda');
 });
-Route::get('/program', function () {
-    return view('user.program');
-})->name('user.program');
+Route::get('/tentang', function () {
+    return view('user.tentang');
+});
 
-Route::get('/pendaftaran', function () {
-    return view('user.pendaftaran');
-})->name('user.pendaftaran');
-
-Route::get('/kontak', function () {
-    return view('user.kontak');
-})->name('user.kontak');
+// Autentikasi bawaan Laravel UI
 Auth::routes();
-
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
-// Route Group Middleware Auth untuk bagian backend Admin
+// Rute Group untuk Admin (Hanya boleh diakses oleh user yang sudah Login)
 Route::middleware(['auth'])->group(function () {
 
+    // Halaman Utama Dashboard
     Route::get('/admin/dashboard', function () {
         return view('admin.dashboard');
-    });
+    })->name('admin.dashboard');
+
+    // CRUD Pengguna, Kategori & Berita
+    Route::resource('/admin/users', UserController::class);
+    Route::resource('/admin/categories', CategoryController::class);
+    Route::resource('/admin/articles', ArticleController::class);
 
 });
